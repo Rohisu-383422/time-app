@@ -36,7 +36,7 @@ header .hb.g{background:rgba(255,255,255,.16);width:44px;padding:0;font-size:20p
 .rb.over{background:#dc2626;animation:bl 1s steps(2,start) infinite}
 @keyframes bl{50%{background:#7f1d1d}}
 main{flex:1;min-height:0;overflow-y:auto;padding:8px;-webkit-overflow-scrolling:touch}
-.grid{display:grid;gap:8px;min-height:100%;grid-auto-rows:minmax(168px,1fr)}
+.grid{display:grid;gap:8px;grid-auto-rows:minmax(168px,1fr)}
 .tile{display:flex;flex-direction:column;gap:4px;background:var(--card);border:3px solid var(--gc);border-radius:18px;padding:8px;min-height:0;position:relative;overflow:hidden}
 .tile.s-idle{border-style:dashed}
 .tile.s-run{background:color-mix(in srgb,var(--gc) 9%,var(--card));box-shadow:0 0 0 4px color-mix(in srgb,var(--gc) 28%,transparent)}
@@ -49,9 +49,9 @@ main{flex:1;min-height:0;overflow-y:auto;padding:8px;-webkit-overflow-scrolling:
 .th .mo{width:38px;height:34px;border:0;border-radius:10px;background:var(--tint);font-size:20px;font-weight:800;line-height:1;color:var(--mut);flex:none}
 .tm{font:800 var(--tf,36px)/1.05 ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;text-align:center;color:var(--gc);letter-spacing:-.02em;flex:none;white-space:nowrap;overflow:hidden}
 .s-idle .tm{color:var(--mut);opacity:.7}.s-done .tm{color:var(--fg)}
-.sb{font-size:clamp(12px,3.4vw,14px);color:var(--mut);text-align:center;min-height:18px;flex:none;font-weight:600}
+.sb{font-size:clamp(12px,3.4vw,14px);color:var(--mut);text-align:center;height:2.9em;overflow:hidden;flex:none;font-weight:600}
 .sb b{color:var(--stop);font-size:1.25em;font-variant-numeric:tabular-nums}
-.ls{font-size:12.5px;color:var(--mut);text-align:center;line-height:1.35;flex:none;overflow:hidden;max-height:3.9em;font-variant-numeric:tabular-nums}
+.ls{font-size:12.5px;color:var(--mut);text-align:center;line-height:1.35;flex:none;overflow:hidden;max-height:4.1em;font-variant-numeric:tabular-nums}
 .ls i{font-style:normal;white-space:nowrap;margin:0 4px}
 .bt{flex:1;display:flex;flex-direction:column;gap:6px;min-height:0}
 .b{border:0;border-radius:14px;font-weight:800;font-size:var(--bf,20px);color:#fff;min-height:46px;padding:0 4px;box-shadow:0 2px 0 rgba(0,0,0,.18);line-height:1.15}
@@ -61,6 +61,16 @@ main{flex:1;min-height:0;overflow-y:auto;padding:8px;-webkit-overflow-scrolling:
 .b-goal{background:var(--stop);flex:2}
 .b-goal.big{flex:1;font-size:calc(var(--bf,20px)*1.35)}
 .b-undo{background:#64748b;flex:1;font-size:calc(var(--bf,20px)*.72)}
+.gd{margin-top:10px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px dashed var(--line);font-size:13.5px;line-height:1.5;color:var(--mut)}
+.gd b{color:var(--fg)}
+.gd ol{margin:6px 0 0;padding-left:20px}
+.gd .gh{display:flex;align-items:center;justify-content:space-between}
+.gd .gh button{border:0;background:var(--tint);border-radius:8px;width:32px;height:28px;color:var(--mut);font-size:16px}
+.gd .r2{display:flex;gap:8px;margin-top:10px}
+.gd .r2 button{flex:1;min-height:46px;border:0;border-radius:12px;font-weight:800;color:#fff;background:#2563eb}
+.gd .r2 button.d{background:var(--stop)}
+.sec{margin:16px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--mut)}
+h4+.sec{margin-top:4px;padding-top:0;border-top:0}
 nav{display:flex;flex:none;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;border:0;background:none;padding:8px 0 7px;font-weight:700;color:var(--mut);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:1px}
 nav button span{font-size:21px;line-height:1.1}
@@ -115,7 +125,7 @@ nav button.on{color:var(--fg);box-shadow:inset 0 3px 0 #2563eb;background:var(--
 <script>
 (function(){
 'use strict';
-const KEY='sprint_timer_v2',VER='v2.0';
+const KEY='sprint_timer_v2',VER='v2.8';
 const PAL=['#2563eb','#059669','#d97706','#dc2626','#7c3aed','#db2777','#0891b2','#65a30d','#ea580c','#0d9488','#4f46e5','#a21caf'];
 const $=s=>document.querySelector(s),pad=(n,l)=>String(n).padStart(l||2,'0');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -124,11 +134,16 @@ const fmtS=ms=>{ms=Math.max(0,ms);const m=Math.floor(ms/60000),s=Math.floor(ms/1
 const fmtR=ms=>{const s=Math.floor(Math.max(0,ms)/1000);return Math.floor(s/60)+':'+pad(s%60)};
 const fmtC=sec=>Math.floor(sec/60)+':'+pad(sec%60);
 const mkG=i=>({name:(i+1)+'組',st:'idle',tStop:0,runs:[],cur:null});
-const def=()=>({n:4,cols:0,vib:true,sound:true,theme:'auto',tab:'t',lapOn:true,repRest:180,setRest:600,setNo:1,rr:null,sr:null,srLog:[],gs:[0,1,2,3].map(mkG)});
+const def=()=>({n:4,cols:0,vib:true,sound:true,theme:'auto',tab:'t',lapOn:true,lapMode:'split',repN:0,setN:1,repRest:180,setRest:600,setNo:1,rr:null,sr:null,srLog:[],gs:[0,1,2,3].map(mkG)});
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY));}catch(e){S=null}
 if(!S||!Array.isArray(S.gs)||!S.gs.length)S=def();else S=Object.assign(def(),S);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+/* ラップ/スプリットの表示切り替え: 保存は「スタートからの累計(スプリット)」のまま、ラップ(区間)は差から計算 */
+const isLap=()=>S.lapMode==='lap';
+const MN=()=>isLap()?'ラップ':'スプリット';
+const shown=l=>isLap()?l.map((x,j)=>j?x-l[j-1]:x):l;
+const alt=l=>isLap()?l:l.map((x,j)=>j?x-l[j-1]:x);
 const vib=p=>{if(S.vib&&navigator.vibrate){try{navigator.vibrate(p)}catch(e){}}};
 let ac=null;
 function unlock(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
@@ -148,8 +163,16 @@ function start(g,now){
 }
 function lap(g,now){if(!S.lapOn||g.st!=='run')return false;g.cur.laps.push(now-g.cur.t0);return true}
 function goal(g,now){if(g.st!=='run')return false;const t=now-g.cur.t0;g.cur.laps.push(t);g.cur.total=t;g.runs.push(g.cur);g.tStop=now;g.st='done';return true}
-function undoGoal(g,i){if(g.st!=='done'||!g.runs.length)return;const r=g.runs.pop();r.laps.pop();delete r.total;g.cur=r;g.st='run';g.tStop=0;if(i===0&&S.rr)S.rr=null}
+function undoGoal(g,i){if(g.st!=='done'||!g.runs.length)return;const r=g.runs.pop();r.laps.pop();delete r.total;g.cur=r;g.st='run';g.tStop=0;if(S.sr&&S.sr.auto&&S.sr.set===r.set){S.setNo=S.sr.set;S.sr=null}if(i===0&&S.rr)S.rr=null}
 function setRestStart(now){S.sr={t0:now,set:S.setNo};S.rr=null;S.setNo++}
+/* 本数×セットの予定 */
+const inSet=g=>g.runs.filter(r=>r.set===S.setNo).length;
+const planFin=()=>S.repN>0&&S.setNo>=S.setN&&S.gs.every(g=>g.st==='done'&&inSet(g)>=S.repN);
+function autoSet(now){
+  if(S.repN<1||S.sr||!S.gs.every(g=>g.st==='done'&&inSet(g)>=S.repN))return;
+  if(S.setNo>=S.setN){toast('予定の本数とセットが、すべて終わりました');vib([200,100,200]);return}
+  setRestStart(now);S.sr.auto=true;vib([120,80,120]);toast('セット終了。セット間レストを始めました')
+}
 let lastFast={k:'',t:0};
 function fast(act,i){
   const g=S.gs[i];if(!g)return;const now=Date.now(),k=act+i;
@@ -157,23 +180,23 @@ function fast(act,i){
   unlock();let ok=false;
   if(act==='start'&&(g.st==='idle'||g.st==='done')){start(g,now);ok=true;vib(30);wake()}
   else if(act==='lap'){ok=lap(g,now);if(ok)vib(25)}
-  else if(act==='goal'){ok=goal(g,now);if(ok){vib([40,40,40]);if(i===0&&!S.sr)S.rr={t0:now}}}
+  else if(act==='goal'){ok=goal(g,now);if(ok){vib([40,40,40]);if(i===0&&!S.sr&&!(S.repN>0&&inSet(g)>=S.repN))S.rr={t0:now};autoSet(now)}}
   else if(act==='undo'){undoGoal(g,i);ok=true;vib(20)}
   if(!ok)return;save();render();flash(i);
 }
 function flash(i){const t=document.querySelector('[data-tile="'+i+'"]');if(t){t.classList.add('flash');setTimeout(()=>t.classList.remove('flash'),360)}}
 
 /* ---- 画面 ---- */
-function layout(){const n=S.gs.length,c=S.cols||(n<=2?1:n<=4?2:3),W=Math.min(window.innerWidth,920),tw=(W-16-8*(c-1))/c;
+function layout(){const n=S.gs.length,c=S.cols||3,W=Math.min(window.innerWidth,920),tw=(W-16-8*(c-1))/c;
   return{c,tf:Math.max(18,Math.min(c===1?60:72,Math.floor((tw-26)/4.55))),bf:Math.max(14,Math.min(26,Math.floor(tw/6.2)))}}
 function tileHtml(g,i,wide){
   const st=g.st,col=PAL[i%PAL.length],last=g.runs[g.runs.length-1];
   const r=st==='run'?g.cur:st==='done'?last:null;
-  const lbl=r?(r.set||1)+'セット'+(r.rep||r.no)+'本目':S.setNo+'セット'+(g.runs.filter(x=>x.set===S.setNo).length+1)+'本目';
+  const lbl=(r?(r.set||1)+'セット'+(r.rep||r.no)+'本目':S.setNo+'セット'+(inSet(g)+1)+'本目')+(S.repN>0?'・'+(g.runs.length+(st==='done'?0:1))+'/'+S.repN*S.setN+'本':'');
   let bt='';
   if(st==='idle')bt='<button class="b b-start" data-fast="start" data-i="'+i+'">スタート</button>';
   else if(st==='run')bt=(S.lapOn?'<button class="b b-lap" data-fast="lap" data-i="'+i+'">ラップ</button>':'')+'<button class="b b-goal'+(S.lapOn?'':' big')+'" data-fast="goal" data-i="'+i+'">ゴール</button>';
-  else bt='<button class="b b-start" data-fast="start" data-i="'+i+'">次の本を<br>スタート</button><button class="b b-undo" data-fast="undo" data-i="'+i+'">ゴール取消</button>';
+  else bt=(S.repN>0&&inSet(g)>=S.repN?'<button class="b b-undo" disabled style="flex:3;opacity:.7;font-size:var(--bf,20px)">'+(S.setNo>=S.setN?'全セット終了':'セット終了')+'</button>':'<button class="b b-start" data-fast="start" data-i="'+i+'">次の本を<br>スタート</button>')+'<button class="b b-undo" data-fast="undo" data-i="'+i+'">ゴール取消</button>';
   return '<section class="tile s-'+st+'" data-tile="'+i+'" style="--gc:'+col+(wide?';grid-column:1/-1':'')+'"><div class="th"><span class="nm">'+esc(g.name)+'</span><button class="mo" data-act="menu" data-i="'+i+'" aria-label="メニュー">⋯</button></div><div class="lbl">'+lbl+'</div><div class="tm" data-tm="'+i+'"></div><div class="sb" data-sb="'+i+'"></div><div class="ls" data-ls="'+i+'"></div><div class="bt">'+bt+'</div></section>';
 }
 function restInfo(now){
@@ -183,7 +206,7 @@ function restInfo(now){
 }
 function restHtml(){
   const now=Date.now(),R=restInfo(now);
-  if(!R)return '<div class="rb idle"><div class="lb"><div class="rl">1組目のゴールで、本間レストを計ります</div><div class="rs" style="color:var(--mut)">本間 '+fmtC(S.repRest)+'　セット間 '+fmtC(S.setRest)+'</div></div><button data-act="setrest">セット間レスト<br>開始</button></div>';
+  if(!R)return '<div class="rb idle"><div class="lb"><div class="rl">'+(planFin()?'予定の本数とセットが、すべて終わりました':'1組目のゴールで、本間レストを計ります')+'</div><div class="rs" style="color:var(--mut)">本間 '+fmtC(S.repRest)+'　セット間 '+fmtC(S.setRest)+(S.repN>0?'　'+S.repN+'本×'+S.setN+'セット':'')+'</div></div><button data-act="setrest">セット間レスト<br>開始</button></div>';
   const isSet=R.k==='set';
   return '<div class="rb '+(isSet?'set':'rep')+'" id="rb"><div class="lb"><div class="rl">'+(isSet?'セット間レスト（次は'+S.setNo+'セット目）':'次の本のスタートまで')+'</div><div class="rt" id="rt"></div><div class="rs" id="rsub"></div></div>'+(isSet?'<button data-act="endrest">レスト<br>終了</button>':'<button data-act="setrest">セット間レスト<br>開始</button>')+'</div>';
 }
@@ -192,11 +215,16 @@ function render(){
   const L=layout(),run=S.gs.filter(g=>g.st==='run').length;
   $('#hd').innerHTML='<div class="cnt"><button data-act="dec" aria-label="組を減らす">−</button><span>'+S.gs.length+'組</span><button data-act="inc" aria-label="組を増やす">＋</button></div><span class="sp"></span>'+(S.gs.length>1?'<button class="hb" data-act="all">全組スタート</button>':'')+'<button class="hb g" data-act="set" aria-label="設定">⚙</button>';
   $('#rest').innerHTML=S.tab==='t'?restHtml():'';
-  $('#nv').innerHTML='<button data-act="tab" data-t="t" class="'+(S.tab==='t'?'on':'')+'"><span>⏱</span>計測'+(run?'（'+run+'組 計測中）':'')+'</button><button data-act="tab" data-t="r" class="'+(S.tab==='r'?'on':'')+'"><span>📋</span>記録</button>';
+  $('#nv').innerHTML='<button data-act="tab" data-t="t" class="'+(S.tab==='t'?'on':'')+'"><span>⏱</span>計測'+(run?'（'+run+'組 計測中）':'')+'</button><button data-act="tab" data-t="r" class="'+(S.tab==='r'?'on':'')+'"><span>📋</span>記録</button><button data-act="reset" style="flex:.6;color:var(--stop)"><span>🔄</span>リセット</button>';
   const mn=$('#mn');
-  if(S.tab==='t')mn.innerHTML='<div class="grid" style="grid-template-columns:repeat('+L.c+',1fr);--tf:'+L.tf+'px;--bf:'+L.bf+'px">'+S.gs.map((g,i)=>tileHtml(g,i,L.c>1&&S.gs.length%L.c===1&&i===S.gs.length-1)).join('')+'</div>';
+  if(S.tab==='t')mn.innerHTML='<div class="grid" style="grid-template-columns:repeat('+L.c+',1fr);--tf:'+L.tf+'px;--bf:'+L.bf+'px">'+S.gs.map((g,i)=>tileHtml(g,i,L.c>1&&S.gs.length>6&&S.gs.length%L.c===1&&i===S.gs.length-1)).join('')+'</div>'+guideHtml();
   else mn.innerHTML=recHtml();
   tick();
+}
+function guideHtml(){
+  if(!S.hideGuide&&S.gs.every(g=>g.st==='idle'&&!g.runs.length))return '<div class="gd"><div class="gh"><b>使い方</b><button data-act="hidegd" aria-label="閉じる">×</button></div><ol><li>各組の「スタート」で計測開始（組が複数なら「全組スタート」で一斉に）</li><li>通過のたびに「ラップ」、走り終えたら「ゴール」</li><li>終わったら下の「📋記録」で結果を共有し、「🔄リセット」で次の計測へ</li></ol></div>';
+  if(planFin())return '<div class="gd"><b>予定の本数とセットが、すべて終わりました</b><div class="r2"><button data-act="share">結果を共有・コピー</button><button data-act="reset" class="d">リセット</button></div></div>';
+  return '';
 }
 let alarmKey='',warnKey='';
 function tick(){
@@ -217,10 +245,10 @@ function tick(){
     const sb=document.querySelector('[data-sb="'+i+'"]'),ls=document.querySelector('[data-ls="'+i+'"]');
     let a,b='',c='';
     if(g.st==='idle'){a=fmt(0);b='待機中'}
-    else if(g.st==='run'){a=fmt(now-g.cur.t0);const l=g.cur.laps;
-      if(S.lapOn){b=l.length?'ラップ '+l.length+'・直近 '+fmtS(l[l.length-1]):'ラップなし';c=l.slice(-3).map((x,k)=>'<i>'+(l.length-Math.min(3,l.length)+k+1)+') '+fmtS(x)+'</i>').join('')}
+    else if(g.st==='run'){a=fmt(now-g.cur.t0);const l=shown(g.cur.laps),nm=MN();
+      if(S.lapOn){b=l.length?nm+'<br><b style="color:var(--gc)">'+fmtS(l[l.length-1])+'</b>':nm+'：なし'}
       else b='計測中'}
-    else{const r=g.runs[g.runs.length-1];a=fmt(r.total);b='レスト経過 <b>'+fmtR(now-g.tStop)+'</b>';if(S.lapOn&&r.laps.length>1)c=r.laps.slice(0,4).map((x,k)=>'<i>'+(k+1)+') '+fmtS(x)+'</i>').join('')}
+    else{const r=g.runs[g.runs.length-1];a=fmt(r.total);b='レスト経過 <b>'+fmtR(now-g.tStop)+'</b>'}
     if(tm.textContent!==a)tm.textContent=a;
     if(sb.dataset.v!==b){sb.dataset.v=b;sb.innerHTML=b}
     if(ls.dataset.v!==c){ls.dataset.v=c;ls.innerHTML=c}
@@ -230,11 +258,13 @@ const timeOf=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinut
 function recHtml(){
   const any=S.gs.some(g=>g.runs.length);
   let h='<div class="rec"><div class="rbar"><button class="p" data-act="share">結果を共有・コピー</button><button data-act="clear" class="dbtn d">記録を消す</button></div>';
+  const anyLap=S.gs.some(g=>g.runs.some(r=>r.laps.length>1));
+  if(anyLap){const lp=isLap();h+='<div><div class="seg" style="margin:0 0 6px"><button data-act="lapmode" data-m="split" class="'+(lp?'':'on')+'">スプリット（累計）</button><button data-act="lapmode" data-m="lap" class="'+(lp?'on':'')+'">ラップ（区間）</button></div><div class="lb2" style="margin:0">'+(lp?'ラップ（前の通過からの区間）を表示中。（　）内はスプリット（累計）':'スプリット（スタートからの累計）を表示中。（　）内はラップ（区間）')+'</div></div>'}
   if(!any)h+='<div class="emp">まだ、記録がありません。<br>「計測」で、ゴールを押すと、ここに残ります。</div>';
   S.gs.forEach((g,i)=>{
     if(!g.runs.length)return;
     h+='<section class="rc" style="--gc:'+PAL[i%PAL.length]+'"><h3>'+esc(g.name)+'</h3>'+g.runs.map((r,k)=>
-      '<div class="rr"><div class="a"><span>'+(r.set||1)+'セット'+(r.rep||r.no)+'本目　ゴール</span><em>'+fmtS(r.total)+'</em></div><div class="m">'+(r.rest!=null?'直前のレスト '+fmtR(r.rest)+'　':'')+timeOf(r.at)+'スタート　<button class="x" data-act="delrun" data-i="'+i+'" data-k="'+k+'">削除</button></div>'+(r.laps.length>1?'<div class="l">'+r.laps.map((x,j)=>'<span>'+(j+1)+') '+fmtS(x)+(j?'（+'+fmtS(x-r.laps[j-1])+'）':'')+'</span>').join('')+'</div>':'')+'</div>').join('')+'</section>';
+      '<div class="rr"><div class="a"><span>'+(r.set||1)+'セット'+(r.rep||r.no)+'本目　ゴール</span><em>'+fmtS(r.total)+'</em></div><div class="m">'+(r.rest!=null?'直前のレスト '+fmtR(r.rest)+'　':'')+timeOf(r.at)+'スタート　<button class="x" data-act="delrun" data-i="'+i+'" data-k="'+k+'">削除</button></div>'+(r.laps.length>1?'<div class="l">'+r.laps.map((x,j)=>{const d=j?x-r.laps[j-1]:x;return '<span>'+(j+1)+') '+(isLap()?fmtS(d)+(j?'（'+fmtS(x)+'）':''):fmtS(x)+(j?'（+'+fmtS(d)+'）':''))+'</span>'}).join('')+'</div>':'')+'</div>').join('')+'</section>';
   });
   if(S.srLog.length)h+='<section class="srl"><h3>セット間レスト（実測）</h3>'+S.srLog.map(x=>'<div>'+x.set+'セット → '+(x.set+1)+'セット　<b>'+fmtR(x.ms)+'</b>（設定 '+fmtC(x.plan)+'）</div>').join('')+'</section>';
   return h+'</div>';
@@ -264,15 +294,18 @@ document.addEventListener('click',async e=>{
     if(g.st!=='idle'||g.runs.length){if(!(await ask(g.name+'の、計測と記録も、消えます。減らしますか？','減らす',true)))return}
     S.gs.pop();save();render()}
   else if(act==='all'){
-    const idle=S.gs.filter(g=>g.st!=='run');if(!idle.length){toast('すべて、計測中です');return}
+    const idle=S.gs.filter(g=>g.st!=='run'&&!(S.repN>0&&inSet(g)>=S.repN));if(!idle.length){toast(S.repN>0?'スタートできる組が、ありません':'すべて、計測中です');return}
     if(!(await ask('いま、'+idle.length+'組を、同時にスタートします','同時にスタート')))return;
     const now=Date.now();idle.forEach(g=>start(g,now));vib(40);wake();save();render()}
   else if(act==='setrest'){setRestStart(Date.now());vib(40);save();render()}
   else if(act==='endrest'){S.sr=null;save();render()}
+  else if(act==='lapmode'){S.lapMode=b.dataset.m==='lap'?'lap':'split';save();render()}
   else if(act==='menu')menu(i);
   else if(act==='set')settings();
   else if(act==='share')share();
   else if(act==='clear'){if(await ask('すべての記録を消します。よろしいですか？','消す',true)){S.gs.forEach(g=>{g.runs=[];if(g.st==='done')g.st='idle'});S.srLog=[];S.rr=null;S.sr=null;S.setNo=1;save();render()}}
+  else if(act==='hidegd'){S.hideGuide=true;save();render()}
+  else if(act==='reset'){if(await ask('すべてリセットします。計測・レスト・記録が消えます（組の数や設定は、そのまま）。結果の共有は、お済みですか？','リセットする',true)){S.gs.forEach(g=>{g.runs=[];g.cur=null;g.st='idle';g.tStop=0});S.srLog=[];S.rr=null;S.sr=null;S.setNo=1;S.tab='t';save();render();toast('リセットしました。次の計測を、どうぞ')}}
   else if(act==='delrun'){const g=S.gs[i],k=+b.dataset.k;if(g&&g.runs[k]&&await ask(g.name+'の'+(g.runs[k].set||1)+'セット'+(g.runs[k].rep||g.runs[k].no)+'本目の記録を削除します','削除',true)){g.runs.splice(k,1);if(!g.runs.length&&g.st==='done')g.st='idle';save();render()}}
 });
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-fast]');if(!b)return;e.preventDefault();fast(b.dataset.fast,+b.dataset.i)},{passive:false});
@@ -293,22 +326,23 @@ async function menu(i){
 }
 function settingsHtml(){
   const seg=(key,list)=>'<div class="seg">'+list.map(x=>'<button data-s="'+key+':'+x[0]+'" class="'+(String(S[key])===String(x[0])?'on':'')+'">'+x[1]+'</button>').join('')+'</div>';
-  const stp=(key,label,steps)=>'<div class="lb2">'+label+'</div><div class="stp">'+steps.map((x,k)=>(k===2?'<output>'+fmtC(S[key])+'</output>':'')+'<button data-s="'+key+'+'+x[0]+'">'+x[1]+'</button>').join('')+'</div>';
+  const stp=(key,label,steps)=>'<div class="lb2">'+label+'</div><div class="stp">'+steps.map((x,k)=>(k===2?'<output>'+fmtC(S[key])+'</output>':'')+'<button data-s="'+key+'+'+x[0]+'">'+x[1]+'</button>').join('')+'</div><div class="stp" style="margin-top:-6px"><button data-s="'+key+'+-1">−1秒</button><button data-s="'+key+'+1">＋1秒</button></div>';
+  const cnt=(key,label,txt)=>'<div class="lb2">'+label+'</div><div class="stp"><button data-s="'+key+':-1">−</button><output>'+txt+'</output><button data-s="'+key+':+1">＋</button></div>';
   return '<h4>設定</h4>'
-   +'<div class="lb2">ラップ（通過・選手ごとのゴールの時刻）を測る。「測らない」は、ゴールだけ</div>'+seg('lapOn',[[true,'測る'],[false,'測らない']])
-   +stp('repRest','本間レスト（1本ごとの休憩）',[[-60,'−1分'],[-10,'−10秒'],[10,'＋10秒'],[60,'＋1分']])
+   +'<div class="sec">ラップ</div><div class="lb2">ラップ（通過・選手ごとのゴールの時刻）を測る。「測らない」は、ゴールだけ</div>'+seg('lapOn',[[true,'測る'],[false,'測らない']])+(S.lapOn?'<div class="lb2">ラップを測るときの表示（スプリット＝スタートからの累計、ラップ＝前の通過からの区間）</div>'+seg('lapMode',[['split','スプリット（累計）'],['lap','ラップ（区間）']]):'')
+   +'<div class="sec">本数・レスト</div>'+cnt('repN','1セットの本数。決めると、「2/6本」と進み具合が出て、全組が終わるとセット間レストに入ります',S.repN?S.repN+'本':'未設定')+(S.repN?cnt('setN','セット数',S.setN+'セット'):'')+stp('repRest','本間レスト（1本ごとの休憩）',[[-60,'−1分'],[-10,'−10秒'],[10,'＋10秒'],[60,'＋1分']])
    +stp('setRest','セット間レスト（セットの間の休憩）',[[-60,'−1分'],[-30,'−30秒'],[30,'＋30秒'],[60,'＋1分']])
-   +'<div class="lb2">1画面の列数</div>'+seg('cols',[[0,'自動'],[1,'1列'],[2,'2列'],[3,'3列'],[4,'4列']])
+   +'<div class="sec">表示・音</div><div class="lb2">1画面の列数</div>'+seg('cols',[[0,'自動'],[1,'1列'],[2,'2列'],[3,'3列'],[4,'4列']])
    +'<div class="lb2">レストの合図（残り10秒・時刻）</div>'+seg('sound',[[true,'音あり'],[false,'音なし']])
    +'<div class="lb2">バイブ（押したときの振動）</div>'+seg('vib',[[true,'あり'],[false,'なし']])
    +'<div class="lb2">画面の色</div>'+seg('theme',[['auto','自動'],['light','明るい'],['dark','暗い']])
    +'<div class="opt"><button data-d="resetrun">いまの計測を、すべて、やり直す（記録は残す）</button></div>'
-   +'<p style="margin-top:12px;font-size:13px">使い方: 「スタート」で動き出し、ゴールで止めます。1組目がゴールすると、本間レストの残り時間が出ます。セットが終わったら、「セット間レスト開始」を押してください。画面は、触れた瞬間に反応します。<br>'+VER+'</p><div class="row"><button class="dbtn p" data-d="">閉じる</button></div>';
+   +'<p style="margin-top:12px;font-size:13px">使い方: 「スタート」で動き出し、通過のたびに「ラップ」、走り終えたら「ゴール」。1組目がゴールすると、本間レストの残り時間が出ます。セットが終わったら「セット間レスト開始」（本数とセット数を決めておくと、自動で始まります）。計測が終わったら、📋記録で結果を共有し、🔄リセットで次の計測へ。画面は、触れた瞬間に反応します。<br>'+VER+'</p><div class="row"><button class="dbtn p" data-d="">閉じる</button></div>';
 }
 function settingChange(s){
   let m;
   if((m=s.match(/^(repRest|setRest)\+(-?\d+)$/))){S[m[1]]=Math.max(10,Math.min(5999,S[m[1]]+(+m[2])))}
-  else{const p=s.split(':'),k=p[0],val=p[1];if(k==='cols')S.cols=+val;else if(k==='lapOn'||k==='vib'||k==='sound')S[k]=val==='true';else if(k==='theme')S.theme=val}
+  else{const p=s.split(':'),k=p[0],val=p[1];if(k==='cols')S.cols=+val;else if(k==='lapOn'||k==='vib'||k==='sound')S[k]=val==='true';else if(k==='theme')S.theme=val;else if(k==='lapMode')S.lapMode=val==='lap'?'lap':'split';else if(k==='repN'||k==='setN')S[k]=Math.max(k==='repN'?0:1,Math.min(k==='repN'?20:10,S[k]+(+val)))}
   save();render();
   if(settingsOpen){const b=document.querySelector('#dlg .box');if(b)b.innerHTML=settingsHtml()}
 }
@@ -319,7 +353,7 @@ async function settings(){
 }
 async function share(){
   const d=new Date(),head='【計測記録】'+d.getFullYear()+'/'+pad(d.getMonth()+1)+'/'+pad(d.getDate());
-  const body=S.gs.filter(g=>g.runs.length).map(g=>g.name+'\n'+g.runs.map(r=>'  '+(r.set||1)+'セット'+(r.rep||r.no)+'本目 ゴール '+fmtS(r.total)+(r.rest!=null?'（直前のレスト '+fmtR(r.rest)+'）':'')+(r.laps.length>1?'\n    ラップ: '+r.laps.map(fmtS).join(' / '):'')).join('\n')).join('\n\n');
+  const body=S.gs.filter(g=>g.runs.length).map(g=>g.name+'\n'+g.runs.map(r=>'  '+(r.set||1)+'セット'+(r.rep||r.no)+'本目 ゴール '+fmtS(r.total)+(r.rest!=null?'（直前のレスト '+fmtR(r.rest)+'）':'')+(r.laps.length>1?'\n    '+MN()+': '+shown(r.laps).map(fmtS).join(' / ')+'\n    '+(isLap()?'スプリット':'ラップ')+': '+alt(r.laps).map(fmtS).join(' / '):'')).join('\n')).join('\n\n');
   if(!body){toast('共有できる記録が、まだ、ありません');return}
   const sr=S.srLog.length?'\n\nセット間レスト（実測）\n'+S.srLog.map(x=>'  '+x.set+'→'+(x.set+1)+'セット '+fmtR(x.ms)+'（設定 '+fmtC(x.plan)+'）').join('\n'):'';
   const t=head+'\n'+body+sr;
